@@ -1,0 +1,8 @@
+Student Name: Girish
+Repository URL: https://github.com/girishchandra219/multienv-deployment-Girish
+Deployment Status: Working
+Access URLs:
+- Development: http://18.205.246.184:3000/dev
+- Production: http://18.205.246.184:3000/prod
+- Frontend: http://18.205.246.184:3000
+Date of Submission: 20-12-2026

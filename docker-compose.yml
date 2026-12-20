@@ -1,0 +1,54 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    volumes:
+      - mongo-data:/data/db
+    networks: [multienv-net]
+    restart: unless-stopped
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  backend-dev:
+    build: ./backend/dev
+    container_name: backend-dev
+    env_file: ./backend/dev/.env
+    ports:
+      - "3001:3001"
+    depends_on: [mongodb]
+    networks: [multienv-net]
+    restart: unless-stopped
+    logging: *logs
+
+  backend-prod:
+    build: ./backend/prod
+    container_name: backend-prod
+    env_file: ./backend/prod/.env
+    ports:
+      - "3002:3002"
+    depends_on: [mongodb]
+    networks: [multienv-net]
+    restart: unless-stopped
+    logging: *logs
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_DEV_API_URL: http://${HOST_IP}:3001
+        REACT_APP_PROD_API_URL: http://${HOST_IP}:3002
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    depends_on: [backend-dev, backend-prod]
+    networks: [multienv-net]
+    restart: unless-stopped
+    logging: *logs
+
+networks:
+  multienv-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
